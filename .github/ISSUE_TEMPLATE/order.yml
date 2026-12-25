@@ -1,0 +1,61 @@
+name: "$19 CSV 体检 / 清洗询单"
+description: "先用免费体检，再把体检结果发这里。请勿贴原始 CSV、姓名或钱包地址。"
+title: "[$19] CSV 体检询单"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **请勿粘贴原始 CSV、姓名、邮箱或钱包地址。** 只填范围信息；体检截图可贴在「免费体检结果」里。
+  - type: input
+    id: exchange
+    attributes:
+      label: 交易所 / 钱包
+      placeholder: 例如 Coinbase、Binance、Kraken、MetaMask
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: 税年
+      placeholder: 例如 2025
+    validations:
+      required: true
+  - type: input
+    id: rows
+    attributes:
+      label: 大约行数
+      placeholder: 例如 2,400
+    validations:
+      required: true
+  - type: input
+    id: files
+    attributes:
+      label: CSV 文件数
+      placeholder: 例如 1
+    validations:
+      required: true
+  - type: textarea
+    id: preflight
+    attributes:
+      label: 免费体检结果
+      description: 把体检页的评分和问题清单截图贴在这里，或写主要问题。
+      placeholder: 评分 71 / C；重复 18 行；缺单价 22 行…
+    validations:
+      required: false
+  - type: dropdown
+    id: tier
+    attributes:
+      label: 想要哪一档
+      options:
+        - $19 标准化 + Koinly CSV（不做 FIFO）
+        - 先看 $19 样例再定
+        - $50 / $150 报税台账（FIFO）
+    validations:
+      required: true
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: 确认
+      options:
+        - label: 我没有在本 Issue 里粘贴原始 CSV、姓名、邮箱或钱包地址。
+          required: true
