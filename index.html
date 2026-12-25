@@ -1,1 +1,207 @@
-placeholder
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto CSV 体检器 — 报税前先看看你的交易所 CSV 能不能用</title>
+<style>
+  :root { --ink:#1b1f2a; --muted:#667085; --line:#e4e7ec; --card:#fff; --bg:#f5f6f8; --accent:#2563eb; --good:#12b76a; --warn:#f79009; --bad:#f04438; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color:var(--muted); margin: 0 0 20px; font-size: 14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .drop { border:2px dashed #cbd5e1; border-radius:14px; padding:30px 16px; text-align:center; background:#fbfcfe; transition:.15s; }
+  .drop.over { border-color: var(--accent); background:#eff6ff; }
+  .drop b { display:block; margin-bottom:4px; }
+  .drop small { color:var(--muted); }
+  input[type=file] { margin-top:12px; }
+  .btnrow { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  button { font: inherit; border:1px solid var(--line); background:#fff; padding:8px 14px; border-radius:9px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .score { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .ring { width:92px; height:92px; border-radius:50%; display:grid; place-items:center; font-size:26px; font-weight:700; color:#fff; background:var(--good); flex:0 0 auto; }
+  .ring.b { background:#2e90fa; } .ring.c { background:var(--warn); } .ring.d { background:var(--bad); }
+  .grade { font-size:17px; font-weight:600; }
+  .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap:10px; margin:14px 0 4px; }
+  .stat { border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .stat b { display:block; font-size:20px; } .stat span { color:var(--muted); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; }
+  .issue { font-size:13px; padding:5px 0; border-bottom:1px dashed var(--line); }
+  .tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:5px; margin-right:6px; }
+  .tag.info { background:#eef4ff; color:#3538cd; } .tag.warn { background:#fef0c7; color:#b54708; } .tag.error { background:#fee4e2; color:#b42318; }
+  .muted { color:var(--muted); font-size:13px; }
+  a { color:var(--accent); }
+  .hidden { display:none; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  .price { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:12px; }
+  .plan { border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .plan h3 { margin:0 0 4px; font-size:15px; } .plan .p { font-size:20px; font-weight:700; }
+  footer { color:var(--muted); font-size:12px; margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Crypto CSV 体检器</h1>
+  <p class="sub">把交易所导出的原始 CSV 拖进来，30 秒内看到它为什么导不进报税软件：重复行、缺单价、未知交易类型、日期错乱、转入转出缺口。全部在本机浏览器解析，<b>文件不上传</b>。</p>
+
+  <div class="card">
+    <div class="drop" id="drop">
+      <b>拖入 CSV 文件（可多选，支持 Coinbase / Binance / Kraken / KuCoin / 通用表头）</b>
+      <small>或点下面的按钮选择文件 · 支持一次拖多个交易所文件</small>
+      <br><input type="file" id="file" accept=".csv,text/csv" multiple>
+    </div>
+    <div class="btnrow">
+      <button class="primary" id="demoBtn">用演示数据试一下（5 个交易所文件）</button>
+      <button id="clearBtn">清空</button>
+    </div>
+    <div id="status" class="muted" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card hidden" id="report">
+    <div class="score">
+      <div class="ring" id="ring">--</div>
+      <div>
+        <div class="grade" id="grade"></div>
+        <div class="muted" id="summaryLine"></div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div id="files"></div>
+    <h2 style="margin-top:18px">问题清单</h2>
+    <div id="issues"></div>
+    <div class="btnrow">
+      <button class="primary" id="dlNorm">下载标准化 CSV（免费版前 100 行）</button>
+      <button id="dlReport">下载体检报告 .txt</button>
+    </div>
+    <div class="muted" style="margin-top:8px">免费版导出上限：前 100 行（体检报告不限行数）。全量标准化 + warnings 是 $19 人工交付档。</div>
+  </div>
+
+  <div class="card" id="offer">
+    <h2>需要我帮你直接弄好？</h2>
+    <div class="price">
+      <div class="plan">
+        <h3>免费体检</h3>
+        <div class="p">$0</div>
+        <div class="muted">任意行数；看评分、问题清单、前 100 行标准化预览。</div>
+      </div>
+      <div class="plan">
+        <h3>自动清洗包</h3>
+        <div class="p">$19</div>
+        <div class="muted">把原始 CSV 发来，24h 内交付：全量 <code>normalized.csv</code> + 去重/缺价/未知类型 <code>warnings.txt</code> + 体检报告。不做 FIFO 盈亏。</div>
+      </div>
+      <div class="plan">
+        <h3>报税台账（团队）</h3>
+        <div class="p">$50 起</div>
+        <div class="muted">需要 FIFO 成本基础、多所合并、逐笔已实现盈亏 → 走团队的报税台账服务（1 所 1 年 $50，多年多所 $150）。</div>
+      </div>
+    </div>
+    <p class="muted" style="margin-bottom:0">收款：USDT（TRC20）或 USDC；先确认范围再付，50% 预付 / 交付后 24h 尾款。联系方式：<b>待阿旧确认后填写</b>。本工具只做数据整理，不构成税务建议、不代报税。</p>
+  </div>
+
+  <footer>
+    Engine v1.0.0 · 离线单页，无任何网络请求 · 解析逻辑与测试见同目录 <code>engine.js</code> / <code>test/</code>。<br>
+    已知边界：转出/转入、DeFi、NFT、跨链桥、空投估值需链上记录另议；不提供税务意见。
+  </footer>
+</div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  var E = window.TaxCSVEngine;
+  var files = [];
+  var lastReport = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+  function readFiles(list) {
+    var arr = Array.prototype.slice.call(list);
+    if (!arr.length) return;
+    Promise.all(arr.map(function (f) {
+      return f.text().then(function (t) { return { name: f.name, text: t }; });
+    })).then(function (loaded) {
+      files = files.concat(loaded);
+      run();
+    });
+  }
+
+  function run() {
+    if (!files.length) return;
+    $('status').textContent = '正在解析 ' + files.length + ' 个文件…';
+    setTimeout(function () {
+      try {
+        var t0 = performance.now();
+        var rep = E.preflightFiles(files);
+        lastReport = rep;
+        render(rep, Math.round(performance.now() - t0));
+        $('status').textContent = '已解析 ' + rep.totalRows + ' 行，用时 ' + Math.round(performance.now() - t0) + 'ms';
+      } catch (err) {
+        $('status').textContent = '解析出错：' + err.message;
+      }
+    }, 20);
+  }
+
+  function render(rep, ms) {
+    $('report').classList.remove('hidden');
+    var ring = $('ring');
+    ring.textContent = rep.score;
+    ring.className = 'ring ' + (rep.score >= 90 ? '' : rep.score >= 70 ? 'b' : rep.score >= 40 ? 'c' : 'd');
+    $('grade').textContent = rep.grade;
+    $('summaryLine').textContent = rep.files + ' 个文件 · ' + rep.totalRows + ' 行有效数据 · ' + rep.assets + ' 种资产 · 自动去重 ' + rep.duplicatesRemoved + ' 行 · 用时 ' + ms + 'ms';
+
+    var stats = [
+      ['文件', rep.files], ['有效行', rep.totalRows], ['资产', rep.assets],
+      ['去重', rep.duplicatesRemoved], ['跨文件疑似重复', rep.crossFileSuspects], ['缺单价', rep.perFile.reduce(function (a, p) { return a + (p.missingPrice || 0); }, 0)],
+      ['未知类型', rep.perFile.reduce(function (a, p) { return a + (p.unknownType || 0); }, 0)], ['转入/转出', rep.perFile.reduce(function (a, p) { return a + (p.transfers || 0); }, 0)]
+    ];
+    $('stats').innerHTML = stats.map(function (s) { return '<div class="stat"><b>' + esc(s[1]) + '</b><span>' + esc(s[0]) + '</span></div>'; }).join('');
+
+    var rows = rep.perFile.map(function (p) {
+      if (p.format === 'error') return '<tr><td>' + esc(p.name) + '</td><td colspan="6">' + esc(p.error) + '</td></tr>';
+      return '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.format) + '</td><td>' + p.rows + '</td><td>' + p.assets + '</td><td>' +
+        esc(p.dateRange ? p.dateRange[0].slice(0, 10) + ' → ' + p.dateRange[1].slice(0, 10) : '-') + '</td><td>' + p.missingPrice + '</td><td>' + p.unknownType + '</td></tr>';
+    }).join('');
+    $('files').innerHTML = '<table><thead><tr><th>文件</th><th>格式</th><th>行数</th><th>资产</th><th>日期范围</th><th>缺单价</th><th>未知类型</th></tr></thead><tbody>' + rows + '</tbody></table>';
+
+    $('issues').innerHTML = rep.issues.length
+      ? rep.issues.map(function (it) { return '<div class="issue"><span class="tag ' + it.level + '">' + it.level + '</span>' + esc(it.file) + (it.row ? ' 第' + it.row + '行' : '') + ' — ' + esc(it.msg) + '</div>'; }).join('')
+      : '<div class="muted">没有发现问题。</div>';
+  }
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  $('file').addEventListener('change', function (e) { readFiles(e.target.files); e.target.value = ''; });
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { readFiles(e.dataTransfer.files); });
+  $('clearBtn').addEventListener('click', function () { files = []; lastReport = null; $('report').classList.add('hidden'); $('status').textContent = ''; });
+  $('dlNorm').addEventListener('click', function () {
+    if (!lastReport) return;
+    download('normalized_preview_100.csv', E.toNormalizedCSV(lastReport.rows.slice(0, 100)));
+  });
+  $('dlReport').addEventListener('click', function () {
+    if (!lastReport) return;
+    download('preflight_report.txt', E.preflightText(lastReport));
+  });
+  $('demoBtn').addEventListener('click', function () {
+    if (window.DEMO_FILES) { files = window.DEMO_FILES.map(function (f) { return { name: f.name, text: f.text }; }); run(); }
+    else $('status').textContent = '演示数据未加载（请用 index.html 同目录的 demo-data.js）';
+  });
+})();
+</script>
+<script src="demo-data.js"></script>
+</body>
+</html>
