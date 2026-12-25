@@ -6,6 +6,16 @@ body:
     attributes:
       value: |
         **请勿粘贴原始 CSV、姓名、邮箱或钱包地址。** 只填范围信息；体检截图可贴在「免费体检结果」里。
+  - type: dropdown
+    id: source
+    attributes:
+      label: 从哪里看到我
+      options:
+        - Bitcointalk Services 帖
+        - ugig.net 服务页
+        - GitHub 搜索 / 其他
+    validations:
+      required: true
   - type: input
     id: exchange
     attributes:
