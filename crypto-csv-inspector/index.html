@@ -87,24 +87,33 @@
       <div class="plan">
         <h3>免费体检</h3>
         <div class="p">$0</div>
-        <div class="muted">任意行数；看评分、问题清单、前 100 行标准化预览。</div>
+        <div class="muted">任意行数；看评分、问题清单、前 100 行标准化预览。文件只在你的浏览器里解析，不上传。</div>
       </div>
       <div class="plan">
         <h3>自动清洗包</h3>
-        <div class="p">$19</div>
-        <div class="muted">把原始 CSV 发来，24h 内交付：全量 <code>normalized.csv</code> + 去重/缺价/未知类型 <code>warnings.txt</code> + 体检报告。不做 FIFO 盈亏。</div>
+        <div class="p">$19 起</div>
+        <div class="muted">1 个 CSV、≤2,000 行；24h 内交付 zip：全量 <code>normalized.csv</code> + <code>koinly_universal.csv</code>（Koinly 模板列名）+ 待复核清单 <code>needs_review.csv</code> + <code>warnings.txt</code> + 体检报告 + <code>README.md</code>。超 2,000 行 +$9/1,000 行，额外文件 +$5/个，下单前给确定总价。不做 FIFO 盈亏。</div>
       </div>
       <div class="plan">
         <h3>报税台账（团队）</h3>
         <div class="p">$50 起</div>
-        <div class="muted">需要 FIFO 成本基础、多所合并、逐笔已实现盈亏 → 走团队的报税台账服务（1 所 1 年 $50，多年多所 $150）。</div>
+        <div class="muted">需要 FIFO 成本基础、多所合并、逐笔已实现盈亏 → 团队的报税台账服务（1 所 1 年 $50，多年多所 $150）。</div>
       </div>
     </div>
-    <p class="muted" style="margin-bottom:0">收款：USDT（TRC20）或 USDC；先确认范围再付，50% 预付 / 交付后 24h 尾款。联系方式：<b>待阿旧确认后填写</b>。本工具只做数据整理，不构成税务建议、不代报税。</p>
+    <div style="margin-top:14px; padding:14px; border:1px solid var(--line); border-radius:12px; background:#fbfcfe">
+      <b>怎么下单（今天就能开始）</b>
+      <ol style="margin:8px 0 10px 18px; padding:0; font-size:14px">
+        <li>先用上面的免费体检（不登录、不上传文件）。</li>
+        <li>把体检评分/问题清单截图 +「交易所 · 税年 · 大约行数 · 文件数」发到 <a href="https://github.com/wuru960429-art/crypto-csv-inspector/issues/new?template=order.yml" target="_blank" rel="noopener">GitHub Issue（点这里，已预填表单）</a>。<b>不要贴原始 CSV、姓名或钱包地址。</b></li>
+        <li>我按行数和文件数回确定报价；确认范围后 50% 预付（USDT TRC20 / USDC，收款地址在私聊给），24h 内发 zip 交付包。</li>
+      </ol>
+      <div class="muted">想先看样例：在 Issue 里写「要样例」，我回一份脱敏的交付包目录和示例报告。只做数据整理，不构成税务建议、不代报税。</div>
+    </div>
+    <p class="muted" style="margin:12px 0 0; font-size:12px">公开询单走上面的 GitHub Issue（内容公开可见，请勿放敏感信息）；已有 ugig / Bitcointalk 账号的也可直接站内私信。</p>
   </div>
 
   <footer>
-    Engine v1.0.0 · 离线单页，无任何网络请求 · 解析逻辑与测试见同目录 <code>engine.js</code> / <code>test/</code>。<br>
+    Engine v1.1.0 · 离线单页，无任何网络请求 · 解析逻辑与测试见同目录 <code>engine.js</code> / <code>test/</code>。<br>
     已知边界：转出/转入、DeFi、NFT、跨链桥、空投估值需链上记录另议；不提供税务意见。
   </footer>
 </div>
