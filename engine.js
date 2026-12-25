@@ -11,7 +11,7 @@
 
   var MAX_ROWS = 200000; // 防卡死，超过提示分批
 
-  // ---------- CSV 解析（支持引號、逗号、CRLF、BOM） ----------
+  // ---------- CSV 解析（支持引号、逗号、CRLF、BOM） ----------
   function parseCSV(text) {
     if (!text) return { headers: [], rows: [], error: 'empty' };
     text = text.replace(/^\uFEFF/, '');
